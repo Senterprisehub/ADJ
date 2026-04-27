@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADG CALCULATION</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #eef2f5 0%, #e0e5ec 100%);
+            --card-bg: #ffffff;
+            --text-main: #2c3e50;
+            --text-muted: #7f8c8d;
+            --border-color: #bdc3c7;
+            --input-bg: #f8f9fa;
+            --accent-color: #2980b9;
+            --result-bg: #f0f4f8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Main Calculator App Styles */
+        .calculator-card {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 480px;
+            border-radius: 8px;
+            border: 1px solid #dcdde1;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            padding: 35px 30px;
+            position: relative;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+            border-bottom: 2px solid var(--accent-color);
+            padding-bottom: 15px;
+        }
+
+        .header h1 {
+            font-size: 26px;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 15px;
+            margin-top: 8px;
+            font-style: italic;
+        }
+
+        .input-group {
+            margin-bottom: 22px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 16px;
+            background-color: var(--input-bg);
+            color: #333;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: #fff;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .result-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            background-color: var(--result-bg);
+            border: 1px solid #d5dce2;
+            border-radius: 4px;
+            margin-bottom: 25px;
+        }
+
+        .result-group:last-child {
+            margin-bottom: 0;
+            background-color: #eaf2f8;
+            border-color: #b9d4ea;
+        }
+
+        .result-label {
+            font-weight: bold;
+            color: var(--text-main);
+            font-size: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .section-title {
+            font-size: 14px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            margin-top: 10px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        /* Floating Mini Calculator Styles */
+        .fab-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 55px;
+            height: 55px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calc-modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            bottom: 95px;
+            right: 30px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1001;
+            width: 240px;
+        }
+
+        .calc-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background-color: var(--result-bg);
+            border-bottom: 1px solid var(--border-color);
+            border-top-left-radius: 8px;
+            border-top-right-radius: 8px;
+            font-weight: bold;
+            font-size: 15px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .calc-display {
+            width: calc(100% - 30px);
+            margin: 15px;
+            padding: 10px;
+            font-size: 20px;
+            text-align: right;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: var(--input-bg);
+            color: var(--text-main);
+        }
+
+        .calc-keys {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            padding: 0 15px 15px 15px;
+        }
+
+        .calc-keys button {
+            padding: 12px 0;
+            font-size: 16px;
+            background-color: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .calc-keys button:active {
+            background-color: #e2e6ea;
+        }
+
+        .calc-keys .op {
+            background-color: #eaf2f8;
+            color: var(--accent-color);
+        }
+
+        .calc-keys .clear-btn {
+            grid-column: span 4;
+            background-color: #fde8e8;
+            color: #c0392b;
+            border-color: #f5c6c6;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="calculator-card">
+        <div class="header">
+            <h1>ADG Calculation</h1>
+            <p>Financial Distribution Tracker</p>
+        </div>
+
+        <div class="section-title">Base Calculation</div>
+
+        <div class="input-group">
+            <label for="valInput">Value</label>
+            <input type="number" id="valInput" placeholder="0" step="any">
+        </div>
+
+        <div class="input-group">
+            <label for="marketPctInput">Market Percentage (%)</label>
+            <input type="number" id="marketPctInput" placeholder="0" step="any">
+        </div>
+        
+        <div class="result-group">
+            <span class="result-label">Final Value</span>
+            <span class="result-value" id="finalValueDisplay">0.00</span>
+        </div>
+
+        <div class="section-title">Distribution</div>
+
+        <div class="input-group">
+            <label for="superiorContInput">Superior Contribution</label>
+            <input type="number" id="superiorContInput" placeholder="0" step="any">
+        </div>
+
+        <div class="input-group">
+            <label for="membersInput">Number of Members</label>
+            <input type="number" id="membersInput" placeholder="0" min="1" step="1">
+        </div>
+
+        <div class="result-group">
+            <span class="result-label">Member Costing</span>
+            <span class="result-value" id="memberCostingDisplay">0.00</span>
+        </div>
+    </div>
+
+    <button id="calcFab" class="fab-btn" title="Open Calculator">🖩</button>
+
+    <div id="calcModal" class="calc-modal">
+        <div class="calc-header">
+            <span>Mini Calculator</span>
+            <button id="closeCalc" class="close-btn" title="Close">&times;</button>
+        </div>
+        <input type="text" id="calcDisplay" class="calc-display" disabled>
+        <div class="calc-keys">
+            <button onclick="calcAppend('7')">7</button>
+            <button onclick="calcAppend('8')">8</button>
+            <button onclick="calcAppend('9')">9</button>
+            <button class="op" onclick="calcAppend('/')">/</button>
+            
+            <button onclick="calcAppend('4')">4</button>
+            <button onclick="calcAppend('5')">5</button>
+            <button onclick="calcAppend('6')">6</button>
+            <button class="op" onclick="calcAppend('*')">*</button>
+            
+            <button onclick="calcAppend('1')">1</button>
+            <button onclick="calcAppend('2')">2</button>
+            <button onclick="calcAppend('3')">3</button>
+            <button class="op" onclick="calcAppend('-')">-</button>
+            
+            <button onclick="calcAppend('0')">0</button>
+            <button onclick="calcAppend('.')">.</button>
+            <button class="op" onclick="calcCalculate()">=</button>
+            <button class="op" onclick="calcAppend('+')">+</button>
+            
+            <button class="clear-btn" onclick="calcClear()">CLEAR</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Main ADG Logic ---
+        const valInput = document.getElementById('valInput');
+        const marketPctInput = document.getElementById('marketPctInput');
+        const superiorContInput = document.getElementById('superiorContInput');
+        const membersInput = document.getElementById('membersInput');
+        
+        const finalValueDisplay = document.getElementById('finalValueDisplay');
+        const memberCostingDisplay = document.getElementById('memberCostingDisplay');
+
+        function calculateADG() {
+            const value = parseFloat(valInput.value) || 0;
+            const marketPct = parseFloat(marketPctInput.value) || 0;
+            const superiorCont = parseFloat(superiorContInput.value) || 0;
+            const members = parseFloat(membersInput.value) || 0;
+
+            const finalValue = value * (marketPct / 100);
+            let memberCosting = 0;
+
+            if (members > 0) {
+                memberCosting = (finalValue - superiorCont) / members;
+            } else {
+                memberCosting = 0; 
+            }
+
+            finalValueDisplay.textContent = finalValue.toFixed(2);
+            memberCostingDisplay.textContent = memberCosting.toFixed(2);
+        }
+
+        const inputs = [valInput, marketPctInput, superiorContInput, membersInput];
+        inputs.forEach(input => {
+            input.addEventListener('input', calculateADG);
+        });
+
+        calculateADG();
+
+        // --- Mini Calculator Logic ---
+        const calcFab = document.getElementById('calcFab');
+        const calcModal = document.getElementById('calcModal');
+        const closeCalc = document.getElementById('closeCalc');
+        const calcDisplay = document.getElementById('calcDisplay');
+
+        // Toggle Calculator Visibility
+        calcFab.addEventListener('click', () => {
+            if (calcModal.style.display === 'block') {
+                calcModal.style.display = 'none';
+            } else {
+                calcModal.style.display = 'block';
+            }
+        });
+
+        // Close Calculator
+        closeCalc.addEventListener('click', () => {
+            calcModal.style.display = 'none';
+        });
+
+        // Append to Display
+        function calcAppend(val) {
+            // Prevent multiple operators or decimals in a row for clean input
+            const lastChar = calcDisplay.value.slice(-1);
+            if (['+', '-', '*', '/', '.'].includes(val) && ['+', '-', '*', '/', '.'].includes(lastChar)) {
+                return;
+            }
+            if (calcDisplay.value === 'Error') calcClear();
+            calcDisplay.value += val;
+        }
+
+        // Clear Display
+        function calcClear() {
+            calcDisplay.value = '';
+        }
+
+        // Calculate Result
+        function calcCalculate() {
+            try {
+                if (calcDisplay.value.trim() === '') return;
+                // Using a safe alternative to eval via Function constructor for simple math
+                let result = new Function('return ' + calcDisplay.value)();
+                
+                if (!isFinite(result) || isNaN(result)) {
+                    calcDisplay.value = 'Error';
+                } else {
+                    // Truncate to avoid extremely long floating numbers
+                    calcDisplay.value = Math.round(result * 100000) / 100000;
+                }
+            } catch (error) {
+                calcDisplay.value = 'Error';
+            }
+        }
+    </script>
+</body>
+</html>
